@@ -3,7 +3,7 @@
 
 #include "cy_mqtt3_cfg.h"
 
-char* clientId = "shellysim";
+char* mqtt_clientname = "shellysim";
 
 WiFiClient espClient;
 PubSubClient client(espClient);

@@ -16,28 +16,6 @@ void callback(char* topic, byte* payload, unsigned int length) {
 
 }
 
-void reconnect() {
-  // Loop until we're reconnected
-  while (!client.connected()) {
-    Serial.print("Attempting MQTT connection...");
-    // Create a random client ID
-
-    // Attempt to connect
-    if (client.connect(clientId , mqtt_user, mqtt_pass)) {
-      Serial.println("connected");
-      // Once connected, publish an announcement...
-      // client.publish("outTopic", "hello world");
-      // ... and resubscribe
-      client.subscribe("shellysim/apower");
-    } else {
-      Serial.print("failed, rc=");
-      Serial.print(client.state());
-      Serial.println(" try again in 5 seconds");
-      // Wait 5 seconds before retrying
-      delay(5000);
-    }
-  }
-}
 
 float payload_to_float( byte* payload, unsigned int length) {
 
@@ -78,6 +56,53 @@ float payload_to_float( byte* payload, unsigned int length) {
   Serial.println(lv_float);
 
   return lv_float;
+}
+
+
+void pub_info2( ) {
+  String lv_clientname;
+  char lv_clientnamec[40];
+
+  lv_clientname = mqtt_clientname;
+  lv_clientname.toCharArray(lv_clientnamec, sizeof(lv_clientnamec));
+
+  char buffer[256];
+  StaticJsonDocument<200> jsondoc;
+  jsondoc["Hostname"]  = mqtt_clientname;
+  jsondoc["IPAddress"] = WiFi.localIP().toString();
+  jsondoc["BSSID"] = WiFi.BSSIDstr();
+
+  int n  = serializeJson(jsondoc, buffer);
+
+
+  //  client.publish(mqtt_GetTopic_P(gv_mqtt_ptopic, mqtt_pre_tele, lv_clientnamec, (PGM_P)F("INFO2")), buffer, true);
+  client.publish("shellysim/tele/INFO2", buffer);
+}
+
+void reconnect() {
+  // Loop until we're reconnected
+  while (!client.connected()) {
+    Serial.print("Attempting MQTT connection...");
+    // Create a random client ID
+
+    // Attempt to connect
+    if (client.connect(mqtt_clientname , mqtt_user, mqtt_pass, "shellysim/tele/LWT", 0, true, "offline")) {
+      Serial.println("connected");
+      
+      // Once connected, publish an announcement...
+      client.publish("shellysim/tele/LWT", "online", true);
+      pub_info2( );
+      
+      // ... and resubscribe
+      client.subscribe("shellysim/cmnd/apower");
+    } else {
+      Serial.print("failed, rc=");
+      Serial.print(client.state());
+      Serial.println(" try again in 5 seconds");
+      // Wait 5 seconds before retrying
+      delay(5000);
+    }
+  }
 }
 
 

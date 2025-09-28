@@ -8,18 +8,11 @@
 
 #include <Arduino.h>
 
-#include "cy_wifi_cfg.h"
+#include <ArduinoJson.h>
 
 
 #include <ESP8266WebServer.h>
-//#include <FS.h>        // File System for Web Server Files
-//#include <LittleFS.h>  // This file system is used.
 
-// local time zone definition (Berlin)
-#define TIMEZONE "CET-1CEST,M3.5.0,M10.5.0/3"
-// name of the server. You reach it using http://webserver
-#define HOSTNAME "shellysim"
-// need a WebServer for http access on port 80.
 ESP8266WebServer server(80);
 
 // mark parameters not used in example
