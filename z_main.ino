@@ -19,7 +19,7 @@ void setup(void) {
 
   setup_mqtt();
 
-  setup_ntp();
+//  setup_ntp();
 
   setup_http();
 
